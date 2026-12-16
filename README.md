@@ -1,34 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Padel club booking
 
-## Getting Started
+One padel club, several courts. Players book courts online and pay at the club; front-desk staff and admins run the day.
 
-First, run the development server:
+Next.js 16 (App Router, Cache Components) · TypeScript · Bootstrap 5.3 · react-select · SweetAlert2 · react-hot-toast · Drizzle ORM · Better Auth · PWA
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local     # then set BETTER_AUTH_SECRET (and the club name)
+npm run db:reset               # create tables + demo data
+npm run dev                    # http://localhost:3130
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+With no `DATABASE_URL`, the app uses **embedded PGlite** (real Postgres in WASM) stored in `./.data/pglite`, so there's nothing to install.
+PGlite allows **one process at a time**: stop `npm run dev` before running `db:migrate` / `db:seed`.
+In production, set `DATABASE_URL` to a Postgres server (Supabase, Neon…).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Demo accounts (password `padel-demo-123`, one-click buttons on the login page in development):
 
-## Learn More
+| Role | Email | Can |
+|---|---|---|
+| Player | ali.raza@padel.test (and 7 more players) | book courts, see and cancel own bookings |
+| Front desk | desk@padel.test | book walk-ins, move/cancel, mark paid or no-show, block courts |
+| Admin | admin@padel.test | everything, plus courts, hours, prices, staff and settings |
 
-To learn more about Next.js, take a look at the following resources:
+## Settings
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Where | What |
+|---|---|
+| `.env.local` | `NEXT_PUBLIC_CLUB_NAME`, `NEXT_PUBLIC_CLUB_TZ` (default `Asia/Karachi`), `NEXT_PUBLIC_CURRENCY` (default `PKR`) |
+| Database (`club_settings`, admin screen in phase 4) | contact details, cancellation cut-off (24 h), booking window (14 days), start-time step (30 min), booking lengths (60/90/120) |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Scripts
 
-## Deploy on Vercel
+| Script | What it does |
+|---|---|
+| `npm run dev` | Dev server on port 3130 |
+| `npm run dev:lan` | Same, reachable from a phone on the same Wi-Fi |
+| `npm test` | Vitest unit tests |
+| `npm run db:generate` | Create a SQL migration from `src/db/schema.ts` changes |
+| `npm run db:migrate` | Apply migrations (PGlite or `DATABASE_URL`) |
+| `npm run db:seed` | Wipe and reseed demo data |
+| `node scripts/make-icons.mjs` | Rebuild the favicon and app icons |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## How the data fits together
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Courts** have a base price per hour. **Price bands** (e.g. "Weekday evenings", "Weekend") set other prices per court for given days and times.
+- **Opening hours** are per weekday, in minutes from midnight. Closing can run past midnight (1560 = 02:00 the next morning).
+- **Closures** block one court, or the whole club, for a time range.
+- **Bookings** belong to a player account or a walk-in guest (name and phone). The price is fixed when booking.
+  Postgres refuses two overlapping active bookings on one court (`EXCLUDE USING gist`, `drizzle/0001_booking_no_overlap.sql`),
+  even when two people press "Book" at the same moment.
+
+## Layout
+
+```
+src/
+  app/(auth)/       login, register
+  app/(app)/        signed-in pages (book, bookings, desk, dashboard, courts, prices, players, staff, settings, account)
+  app/page.tsx      public club page
+  components/       UI (Bootstrap + CSS modules)
+  db/               Drizzle schema + client (PGlite / postgres-js)
+  lib/              auth config, club settings, dates, nav
+  server/           DAL (session/roles), queries
+  proxy.ts          sends signed-out visitors to /login
+public/sw.js        service worker (installable app + offline page)
+scripts/            migrate, seed, icons, dev:lan
+drizzle/            SQL migrations
+```

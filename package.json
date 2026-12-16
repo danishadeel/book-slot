@@ -3,22 +3,48 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 3130",
+    "dev:lan": "node scripts/dev-lan.mjs",
     "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "start": "next start -p 3130",
+    "lint": "eslint",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
+    "db:seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts",
+    "db:reset": "npm run db:migrate && npm run db:seed",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@date-fns/tz": "^1.5.0",
+    "@electric-sql/pglite": "^0.6.3",
+    "better-auth": "^1.7.30",
+    "bootstrap": "^5.3.9",
+    "date-fns": "^4.4.0",
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "^1.92.0",
     "next": "16.5.1",
+    "postgres": "^4.3.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-bootstrap": "^2.10.10",
+    "react-dom": "19.3.1",
+    "react-hot-toast": "^2.6.1",
+    "react-select": "^5.10.2",
+    "server-only": "^0.0.1",
+    "sweetalert2": "^11.26.28",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^20",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
-    "typescript": "^5"
+    "sass": "^1.109.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

@@ -1,0 +1,183 @@
+// Padel club theme: Bootstrap 5.3 variable overrides (must come before Bootstrap's own variables).
+
+@import "bootstrap/scss/functions";
+
+// Court blue: white text on it and it as text both pass WCAG AA (≥4.5:1).
+$primary: #1f5fbf;
+// Brighter court blue, for non-text accents only (icons/fills need just 3:1).
+$brand-blue: #3d8bfd;
+$dark: #0c1b2e;
+$secondary: #5f6b7a; // muted text: ≥4.5:1 on white and on the light background
+$success: #198754;
+$warning: #f5a524;
+$danger: #dc3545;
+$info: #0dcaf0;
+$light: #f1f4f8;
+// Padel-ball lime: fills and highlights only, never as text on white.
+$accent: #d7f24a;
+
+$body-bg: $light;
+$body-color: $dark;
+$body-secondary-color: $secondary;
+$border-color: #e3e8ef;
+
+$font-family-sans-serif: var(--font-outfit), system-ui, -apple-system, "Segoe UI", sans-serif;
+$headings-font-weight: 600;
+$font-weight-semibold: 600;
+
+$border-radius: 0.875rem;
+$border-radius-sm: 0.625rem;
+$border-radius-lg: 1.25rem;
+$border-radius-xl: 1.5rem;
+
+$box-shadow: 0 4px 24px rgba(12, 27, 46, 0.06);
+$box-shadow-sm: 0 2px 8px rgba(12, 27, 46, 0.05);
+
+$card-bg: #fff;
+$card-border-width: 0;
+$card-border-radius: 1.25rem;
+$card-spacer-x: 1.25rem;
+$card-spacer-y: 1.25rem;
+
+$btn-font-weight: 600;
+$btn-padding-y: 0.6rem;
+$btn-padding-x: 1.1rem;
+
+$input-padding-y: 0.65rem;
+$input-padding-x: 1rem;
+$input-border-color: $border-color;
+$input-focus-border-color: $primary;
+
+$table-cell-padding-y: 0.8rem;
+$table-cell-padding-x: 1rem;
+$table-th-font-weight: 600;
+$table-border-color: $border-color;
+
+$dropdown-border-color: $border-color;
+$dropdown-border-radius: 1rem;
+$dropdown-box-shadow: $box-shadow;
+
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/variables-dark";
+
+$theme-colors: map-merge($theme-colors, ("accent": $accent));
+
+@import "bootstrap/scss/bootstrap";
+
+// ---------- App-wide additions ----------
+
+:root {
+  --pc-accent: #{$accent};
+  --pc-accent-subtle: #f6fcd6;
+  --pc-primary-subtle: #e8f0fc;
+  --pc-brand-blue: #{$brand-blue};
+  --pc-navy: #{$dark};
+  --pc-muted: #{$secondary};
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+.text-muted-pc {
+  color: var(--pc-muted) !important;
+}
+
+.page-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--pc-muted);
+  margin-bottom: 1rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 50rem;
+  background: #fff;
+  border: 1.5px solid $border-color;
+  color: $dark;
+  font-weight: 600;
+  font-size: 0.925rem;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  cursor: pointer;
+
+  &:hover {
+    background: $light;
+  }
+
+  &.active,
+  &[aria-pressed="true"] {
+    background: var(--pc-primary-subtle);
+    border-color: $primary;
+    color: $primary;
+  }
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 0;
+  background: #fff;
+  color: $dark;
+  transition: background 0.15s;
+
+  &:hover {
+    background: #e6ebf2;
+  }
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--pc-accent);
+  color: $dark;
+  font-weight: 700;
+  flex-shrink: 0;
+  object-fit: cover;
+}
+
+.btn-accent {
+  --bs-btn-color: #{$dark};
+  --bs-btn-hover-color: #{$dark};
+  --bs-btn-hover-bg: #c8e633;
+  --bs-btn-hover-border-color: #c8e633;
+}
+
+.form-control,
+.form-select {
+  background-color: #fff;
+}
+
+.dropdown-toggle-noarrow::after {
+  display: none !important;
+}
+
+.outline-0:focus {
+  outline: none;
+}
+
+// Placeholder for screens that arrive in a later phase.
+.coming-soon {
+  border: 2px dashed $border-color;
+  border-radius: 1.25rem;
+  padding: 3rem 1.5rem;
+  text-align: center;
+  color: var(--pc-muted);
+  background: #fff;
+}

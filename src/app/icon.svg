@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+    <rect width="512" height="512" rx="112" fill="#0c1b2e"/><g transform="translate(0 0) scale(1)">
+    <g transform="translate(-24 12) rotate(-35 256 256)">
+      <rect x="236" y="300" width="40" height="150" rx="16" fill="#ffffff"/>
+      <rect x="230" y="395" width="52" height="64" rx="18" fill="#1f5fbf"/>
+      <ellipse cx="256" cy="200" rx="118" ry="140" fill="#ffffff"/>
+      <g fill="#0c1b2e">
+        <circle cx="206" cy="140" r="11"/><circle cx="256" cy="140" r="11"/><circle cx="306" cy="140" r="11"/><circle cx="181" cy="190" r="11"/><circle cx="231" cy="190" r="11"/><circle cx="281" cy="190" r="11"/><circle cx="331" cy="190" r="11"/><circle cx="206" cy="240" r="11"/><circle cx="256" cy="240" r="11"/><circle cx="306" cy="240" r="11"/><circle cx="231" cy="290" r="11"/><circle cx="281" cy="290" r="11"/><circle cx="256" cy="90" r="11"/>
+      </g>
+    </g>
+    <circle cx="392" cy="128" r="64" fill="#d7f24a"/>
+    <path d="M344 86 C 372 112, 372 144, 344 170" stroke="#ffffff" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M440 86 C 412 112, 412 144, 440 170" stroke="#ffffff" stroke-width="10" fill="none" stroke-linecap="round"/>
+  </g></svg>

@@ -1,0 +1,66 @@
+.page {
+  min-height: 100vh;
+}
+
+.hero {
+  color: #fff;
+  background:
+    radial-gradient(90% 70% at 100% 0%, rgba(215, 242, 74, 0.18), transparent 60%),
+    radial-gradient(120% 90% at 0% 0%, #1f5fbf 0%, #0c1b2e 62%);
+  border-radius: 0 0 2rem 2rem;
+  padding: 1.25rem 1.25rem 4rem;
+}
+
+.nav {
+  max-width: 72rem;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.heroBody {
+  max-width: 72rem;
+  margin: 4rem auto 0;
+}
+
+.title {
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  max-width: 14ch;
+  margin-bottom: 1rem;
+
+  span {
+    color: var(--pc-accent);
+  }
+}
+
+.lead {
+  font-size: 1.15rem;
+  color: rgba(255, 255, 255, 0.82);
+  max-width: 34rem;
+  margin-bottom: 1.75rem;
+}
+
+.points {
+  list-style: none;
+  padding: 0;
+  margin: 2.5rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+  color: rgba(255, 255, 255, 0.85);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  svg {
+    color: var(--pc-accent);
+  }
+}
