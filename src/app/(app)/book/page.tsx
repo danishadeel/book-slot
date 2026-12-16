@@ -1,61 +1,54 @@
 import type { Metadata } from "next";
-import { CalendarPlus, Moon, Sun } from "lucide-react";
-import { ComingSoon } from "@/components/ui/ComingSoon";
+import { BookingView } from "@/components/booking/BookingView";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { formatMinute12, formatMoney } from "@/lib/club";
-import { clubToday, longDate, weekdayOf } from "@/lib/dates";
+import { formatMinute, formatMinute12, formatMoney } from "@/lib/club";
+import { clubTime, clubToday, fmtDate, longDate } from "@/lib/dates";
+import { cancelDeadline } from "@/lib/slots";
 import { requireUser } from "@/server/dal";
-import { getCourts, getOpeningHours, getPriceBands } from "@/server/queries";
+import { getBookingDay } from "@/server/queries";
 
 export const metadata: Metadata = { title: "Book a court" };
+// Live, signed-in data: opening this page waits for the server.
+export const instant = false;
 
-export default async function BookPage() {
+export default async function BookPage({ searchParams }: PageProps<"/book">) {
   await requireUser();
-  const today = clubToday();
-  const [courts, hours, bands] = await Promise.all([getCourts(), getOpeningHours(), getPriceBands()]);
-  const todayHours = hours[weekdayOf(today)];
+  const params = await searchParams;
+  const now = new Date();
+  const { settings, courts, dates, date, length, rows } = await getBookingDay(
+    { date: String(params.date), length: Number(params.len) },
+    now,
+  );
+  const today = clubToday(now);
 
   return (
     <>
-      <PageHeader
-        title="Book a court"
-        subtitle={
-          todayHours && !todayHours.isClosed
-            ? `${longDate(today)} · open ${formatMinute12(todayHours.openMinute)} – ${formatMinute12(todayHours.closeMinute)}`
-            : `${longDate(today)} · closed today`
-        }
+      <PageHeader title="Book a court" subtitle={`${longDate(date)} · pay at the club`} />
+      <BookingView
+        date={date}
+        length={length}
+        durations={settings.durations}
+        days={dates.map((d) => ({
+          date: d,
+          // Before closing time after midnight, the club is still on yesterday's hours.
+          top: d < today ? "Tonight" : d === today ? "Today" : fmtDate(d, { weekday: "short" }),
+          bottom: fmtDate(d, { day: "numeric", month: "short" }),
+          label: longDate(d),
+        }))}
+        courts={courts.map((c) => ({ id: c.id, name: c.name, kind: c.kind === "indoor" ? "Indoor" : "Outdoor" }))}
+        rows={rows.map((r) => {
+          const deadline = cancelDeadline(r.startsAt, settings.cancelCutoffHours);
+          return {
+            start: formatMinute(r.minute),
+            time: formatMinute12(r.minute),
+            endTime: clubTime(r.endsAt),
+            day: longDate(clubToday(r.startsAt)),
+            afterMidnight: r.minute >= 1440,
+            cancelUntil: deadline > now ? `${longDate(clubToday(deadline))}, ${clubTime(deadline)}` : null,
+            cells: r.cells.map((c) => ({ ...c, price: formatMoney(c.price), amount: c.price.toLocaleString("en") })),
+          };
+        })}
       />
-
-      <div className="row g-3">
-        {courts.map((c) => (
-          <div key={c.id} className="col-sm-6 col-xl-3">
-            <div className="card h-100">
-              <div className="card-body">
-                <div className="d-flex align-items-center justify-content-between mb-2">
-                  <h2 className="h5 mb-0">{c.name}</h2>
-                  <span className={`badge rounded-pill ${c.kind === "indoor" ? "text-bg-primary" : "text-bg-light"}`}>
-                    {c.kind === "indoor" ? <Moon size={12} aria-hidden="true" /> : <Sun size={12} aria-hidden="true" />}{" "}
-                    {c.kind === "indoor" ? "Indoor" : "Outdoor"}
-                  </span>
-                </div>
-                <p className="text-muted-pc small mb-3">{c.description}</p>
-                <div className="fw-semibold">{formatMoney(c.pricePerHour)} <span className="text-muted-pc fw-normal small">/ hour</span></div>
-                {bands
-                  .filter((b) => b.prices[c.id] != null)
-                  .map((b) => (
-                    <div key={b.id} className="small text-muted-pc">
-                      {b.label}: {formatMoney(b.prices[c.id]!)} / hour
-                    </div>
-                  ))}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <ComingSoon icon={CalendarPlus} title="Pick a date, a length and a free time" phase={2}>
-        A grid of every court and start time, with the price for your game. Choose one and it&apos;s booked.
-      </ComingSoon>
     </>
   );
 }

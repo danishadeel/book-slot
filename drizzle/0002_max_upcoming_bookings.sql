@@ -1,0 +1,1 @@
+ALTER TABLE "club_settings" ADD COLUMN "max_upcoming_bookings" smallint DEFAULT 3 NOT NULL;

@@ -15,6 +15,13 @@
       "when": 1797342206387,
       "tag": "0001_booking_no_overlap",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797403676180,
+      "tag": "0002_max_upcoming_bookings",
+      "breakpoints": true
     }
   ]
 }

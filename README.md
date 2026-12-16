@@ -30,7 +30,7 @@ Demo accounts (password `padel-demo-123`, one-click buttons on the login page in
 | Where | What |
 |---|---|
 | `.env.local` | `NEXT_PUBLIC_CLUB_NAME`, `NEXT_PUBLIC_CLUB_TZ` (default `Asia/Karachi`), `NEXT_PUBLIC_CURRENCY` (default `PKR`) |
-| Database (`club_settings`, admin screen in phase 4) | contact details, cancellation cut-off (24 h), booking window (14 days), start-time step (30 min), booking lengths (60/90/120) |
+| Database (`club_settings`, admin screen in phase 4) | contact details, cancellation cut-off (24 h), booking window (14 days), upcoming bookings per player (3), start-time step (30 min), booking lengths (60/90/120) |
 
 ## Scripts
 
@@ -38,7 +38,8 @@ Demo accounts (password `padel-demo-123`, one-click buttons on the login page in
 |---|---|
 | `npm run dev` | Dev server on port 3130 |
 | `npm run dev:lan` | Same, reachable from a phone on the same Wi-Fi |
-| `npm test` | Vitest unit tests |
+| `npm test` | Vitest: unit tests, plus booking rules on an in-memory database |
+| `npm run test:e2e` | Browser test on its own port and database. `PW_CHANNEL=msedge` uses installed Edge; else run `npx playwright install chromium` first |
 | `npm run db:generate` | Create a SQL migration from `src/db/schema.ts` changes |
 | `npm run db:migrate` | Apply migrations (PGlite or `DATABASE_URL`) |
 | `npm run db:seed` | Wipe and reseed demo data |
@@ -62,10 +63,11 @@ src/
   app/page.tsx      public club page
   components/       UI (Bootstrap + CSS modules)
   db/               Drizzle schema + client (PGlite / postgres-js)
-  lib/              auth config, club settings, dates, nav
-  server/           DAL (session/roles), queries
+  lib/              auth config, club settings, dates, nav, free-slot engine, pricing
+  server/           DAL (session/roles), queries, actions, booking writes
   proxy.ts          sends signed-out visitors to /login
 public/sw.js        service worker (installable app + offline page)
 scripts/            migrate, seed, icons, dev:lan
+tests/e2e/          Playwright browser tests
 drizzle/            SQL migrations
 ```

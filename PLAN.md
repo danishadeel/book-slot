@@ -35,27 +35,29 @@ Status of each phase is in [PROGRESS.md](PROGRESS.md). Setup and scripts are in 
 Project, database schema, sign-in/sign-up, roles, app layout (sidebar on desktop, bottom tab bar on phones),
 PWA, public club page, demo data. See PROGRESS.md.
 
-### 2. Booking (players)
+### 2. Booking (players) ✅ (16 Dec 2026)
 - **Slot engine** `src/lib/slots.ts` (pure functions, unit-tested, like ApptX's):
   - Start times every `slot_step_minutes` (30) from opening to closing, for each length in `durations` (60/90/120).
   - A slot must end by closing time. Opening hours can run past midnight (minutes > 1440).
   - Remove: existing active bookings (not cancelled / no-show), closures (one court or whole club), times already past,
     dates beyond `booking_window_days`.
   - All in the club time zone (`NEXT_PUBLIC_CLUB_TZ`), DST-safe via `@date-fns/tz`.
-- **Pricing** `src/lib/pricing.ts`: per 30-minute step, use the price band covering that time for that court
-  (band order = priority), else the court's base price. Sum the steps. Unit-tested.
+- **Pricing** `src/lib/pricing.ts`: each minute uses the price band covering that time for that court
+  (band order = priority), else the court's base price. Summed, then rounded once. Unit-tested.
+- **Club day:** times after midnight belong to the day the club opened. 1 am on the 17th is on the 16th's grid, at its prices.
 - **Booking page** `/book?date=2026-12-16&len=90&court=<id>&start=19:30`:
   - Date strip (today … booking window), length chips, grid of courts × start times showing free/taken and the price.
   - Pick a cell → summary card (court, date, time, length, price, "Pay at the club") → Confirm.
   - Every choice is in the URL.
 - **Server action** `createBooking`: re-check the slot and the price on the server (never trust the client), insert.
   Catch SQLSTATE `23P01` (overlap constraint) → "Someone just booked this time. Pick another."
-- **API** `GET /api/slots?date=&len=` for the grid (or server-rendered with search params).
+- The grid is server-rendered from the URL (`getBookingDay` in `src/server/queries.ts`); there is no slots API.
 - **My bookings** `/bookings` (players): upcoming and past tabs (`?tab=`), booking page `/bookings/[id]`,
   cancel with SweetAlert2 confirm, allowed until `cancel_cutoff_hours` before the start.
-- **Limits** (suggested, confirm with the user): a player can hold at most N upcoming bookings; no booking two courts at the same time.
+- **Limits** (agreed 16 Dec 2026): a player can hold at most 3 upcoming bookings (`club_settings.max_upcoming_bookings`)
+  and never two courts at the same time. Staff and admins have no limits.
 - Seed: demo bookings around today so the grid and desk aren't empty.
-- Tests: unit (slots, pricing, cut-off), e2e (book, double-booking race, cancel).
+- Tests: unit (slots, pricing, cut-off), in-memory database (double-booking race, limits, cancel), e2e (book, cancel).
 
 ### 3. Front desk (staff + admin)
 - `/desk?date=` day timeline: one column per court, rows every 30 min, bookings as blocks (colour by status/payment).
@@ -90,7 +92,8 @@ PWA, public club page, demo data. See PROGRESS.md.
 ## How things are built (conventions)
 
 - **Cache Components is on** (`cacheComponents` + `partialPrefetching` in `next.config.ts`). Anything that reads the session,
-  cookies, search params or uncached data must sit inside `<Suspense>`. Signed-in layout sets `export const instant = false`.
+  cookies, search params or uncached data must sit inside `<Suspense>`. Signed-in layout sets `export const instant = false`,
+  and every signed-in page needs its own too: the layout's doesn't cover the pages under it.
   Public pages that read the database call `await connection()` inside a Suspense boundary.
 - **Auth:** `src/server/dal.ts` `requireUser(...roles)` on every signed-in page and server action. It reads role and
   active status from the database, not the cookie cache. `src/proxy.ts` is only an optimistic cookie check.
@@ -104,6 +107,7 @@ PWA, public club page, demo data. See PROGRESS.md.
 
 ## Gotchas
 
+- Vitest fails with "failed to find the current suite" when the terminal is in `a:\` (lower case). Use `cd A:\Projets\book-slot`.
 - PGlite allows **one process**: stop `npm run dev` before `db:migrate` / `db:seed`.
 - Running a test server on another port: set `BETTER_AUTH_URL` to that port, or sign-in fails with `INVALID_ORIGIN`.
 - Demo login buttons only show in development (or with `SHOW_DEMO_LOGINS=true` at build time).

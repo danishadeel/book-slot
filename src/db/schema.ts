@@ -96,6 +96,8 @@ export const clubSettings = pgTable("club_settings", {
   cancelCutoffHours: smallint("cancel_cutoff_hours").notNull().default(24),
   /** Players can book up to this many days ahead (today counts as day 0). */
   bookingWindowDays: smallint("booking_window_days").notNull().default(14),
+  /** A player can hold at most this many bookings that haven't ended yet. Staff and admins have no limit. */
+  maxUpcomingBookings: smallint("max_upcoming_bookings").notNull().default(3),
   /** Bookings start on this grid, e.g. every 30 minutes. */
   slotStepMinutes: smallint("slot_step_minutes").notNull().default(30),
   /** Lengths a player can choose, in minutes. */

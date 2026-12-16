@@ -5,7 +5,7 @@ Padel club booking app: one club, several courts, pay at the club, installable (
 ## Plan
 
 1. **Base** ✅: project, database, sign-in, layout, PWA, demo data
-2. **Booking**: free-slot engine (hours − bookings − closures − past, club time zone, unit-tested), booking grid
+2. **Booking** ✅: free-slot engine (hours − bookings − closures − past, club time zone, unit-tested), booking grid
    (date, length and court in the URL), no double bookings, "My bookings" with cancel before the cut-off
 3. **Front desk**: day timeline per court, walk-ins, move/cancel, mark paid (cash/card/transfer) or no-show, court closures
 4. **Admin**: courts, opening hours, prices and price bands, club settings, staff accounts, players list
@@ -33,3 +33,24 @@ Not in this build: online payment, "find players / open matches", WhatsApp messa
 
 **Checked:** type-check, lint, production build, 4 unit tests; sign-in as each role in a real browser; role redirects;
 signed-out redirects to /login with `?next=`; desktop and phone layouts without overflow.
+
+## Phase 2: Booking (16 Dec 2026)
+
+- **Booking page** `/book?date=&len=&court=&start=`: day strip, 60/90/120 minutes, grid of start times by court with prices,
+  summary card with the cancel deadline. A shared link opens the same choice, scrolled into view.
+- **Slot engine and pricing** (`src/lib/slots.ts`, `src/lib/pricing.ts`): opening hours past midnight, bookings, closures,
+  past times, booking window, clock changes, games that span two prices.
+- **Saving**: the server works out the slot and price again. The database refuses double bookings.
+- **Limits**: players hold at most 3 upcoming bookings (new column `club_settings.max_upcoming_bookings`) and never two courts
+  at once, even when requests arrive together. Staff and admins have no limits.
+- **My bookings** `/bookings?tab=upcoming|past` and `/bookings/[id]`: cancel up to 24 hours before the start.
+  Staff and admins see only their own bookings here until phase 3.
+- Demo data now has 21 bookings around today.
+- The three booking pages set `instant = false`, which stops a Next.js development warning. `/account` and the placeholder
+  pages still log it: add the same line when each page is built.
+
+**Checked:** type-check, lint, production build, 22 unit and database tests, 1 browser test (book from a link, reload, cancel).
+In a real browser, on the development server: two players confirming the same court together (one wins, the other is told),
+the limit of 3, opening another player's booking (not found), broken links, phone, tablet and desktop layouts.
+
+**Not checked:** a real Postgres server (only the embedded PGlite), a screen reader, a real phone.

@@ -1,0 +1,148 @@
+.days {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.25rem; // room for the focus ring
+  margin: -0.25rem;
+}
+
+.day {
+  flex: 0 0 4.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem 0.25rem;
+  border: 1.5px solid var(--bs-border-color);
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--pc-navy);
+
+  span {
+    font-size: 0.8rem;
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--pc-navy);
+    border-color: var(--pc-navy);
+    color: #fff;
+  }
+}
+
+// Scrolls inside the card, so court names and times stay in view.
+.grid {
+  overflow: auto;
+  max-height: 70dvh;
+  transition: opacity 0.15s;
+
+  &[aria-busy="true"] {
+    opacity: 0.5;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.85rem;
+  }
+
+  th,
+  td {
+    padding: 0.2rem;
+    text-align: center;
+    min-width: 3.9rem;
+  }
+
+  th {
+    background: #fff;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--bs-border-color);
+  }
+
+  tr > th:first-child {
+    position: sticky;
+    left: 0;
+  }
+
+  tbody th {
+    z-index: 1;
+  }
+
+  thead th:first-child {
+    z-index: 3;
+  }
+}
+
+.free,
+.taken {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: 0.6rem;
+}
+
+.free {
+  border: 1.5px solid transparent;
+  background: var(--pc-primary-subtle);
+  color: var(--pc-navy);
+  font-weight: 600;
+  // Room for the sticky header and time column when the chosen cell is scrolled into view.
+  scroll-margin: 4.5rem 0.5rem 1rem 4.5rem;
+
+  &:hover {
+    border-color: var(--bs-primary);
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--pc-accent);
+    border-color: var(--pc-navy);
+  }
+}
+
+.taken {
+  color: var(--pc-muted);
+}
+
+.grid .midnight {
+  padding: 0.75rem 0.5rem 0.35rem;
+  text-align: left;
+  font-weight: 600;
+  color: var(--pc-muted);
+}
+
+.side > section {
+  position: sticky;
+  top: 1rem;
+}
+
+@media (max-width: 1199.98px) {
+  .free {
+    scroll-margin-bottom: 19rem; // and for the summary card, which floats over the grid
+  }
+
+  .side {
+    position: sticky;
+    bottom: 1rem;
+    z-index: 5;
+
+    > section {
+      box-shadow: 0 -4px 24px rgba(12, 27, 46, 0.18);
+    }
+  }
+}
+
+// Phones and tablets: stay clear of the tab bar.
+@media (max-width: 991.98px) {
+  .side {
+    bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  }
+}
