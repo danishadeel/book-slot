@@ -1,0 +1,9 @@
+# Never upload local secrets, the local PGlite database or build/test output.
+.env*
+!.env.example
+.data
+.next
+.next-e2e
+test-results
+node_modules
+tsconfig.tsbuildinfo

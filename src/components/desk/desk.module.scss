@@ -1,0 +1,160 @@
+.date {
+  width: auto;
+}
+
+.layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+// Scrolls inside the card, so court names and times stay in view.
+.board {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 4rem repeat(var(--courts), minmax(7.5rem, 1fr));
+  overflow: auto;
+  max-height: 75dvh;
+  transition: opacity 0.15s;
+
+  &[aria-busy="true"] {
+    opacity: 0.5;
+  }
+}
+
+.corner,
+.court {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 0.75rem 0.5rem;
+  background: var(--pc-surface);
+  border-bottom: 1px solid var(--bs-border-color);
+  font-weight: 600;
+  text-align: center;
+}
+
+.corner {
+  left: 0;
+  z-index: 4;
+}
+
+.times {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--pc-surface);
+
+  span {
+    position: absolute;
+    right: 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    white-space: nowrap;
+    color: var(--pc-muted);
+  }
+}
+
+.column {
+  position: relative;
+  border-left: 1px solid var(--bs-border-color);
+  background: repeating-linear-gradient(var(--bs-border-color) 0 1px, transparent 1px var(--row));
+}
+
+.free,
+.block {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  border: 0;
+  border-radius: 0.5rem;
+}
+
+.free {
+  background: transparent;
+  color: transparent;
+  font-size: 0.8rem;
+  font-weight: 600;
+
+  &:hover,
+  &:focus-visible,
+  &[aria-pressed="true"] {
+    background: var(--pc-accent);
+    color: var(--pc-navy);
+  }
+}
+
+// Touch screens have no hover: show that free times can be tapped.
+@media (hover: none) {
+  .free:not([aria-pressed="true"]) {
+    color: var(--pc-muted);
+    font-weight: 400;
+  }
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--pc-surface);
+  border-left: 4px solid;
+  overflow: hidden;
+  text-align: left;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--pc-ink);
+
+  &[aria-pressed="true"] {
+    z-index: 1;
+    outline: 2px solid var(--pc-ink);
+  }
+}
+
+.unpaid {
+  background: var(--pc-primary-subtle);
+  border-left-color: var(--bs-primary);
+}
+
+.paid {
+  background: var(--bs-success-bg-subtle);
+  border-left-color: var(--bs-success);
+}
+
+.noShow {
+  right: 50%;
+  background: var(--bs-danger-bg-subtle);
+  border-left-color: var(--bs-danger);
+}
+
+.right {
+  left: 50%;
+}
+
+.closed {
+  background: var(--bs-secondary-bg);
+  border-left-color: var(--pc-muted);
+}
+
+.panel {
+  position: sticky;
+  top: 1rem;
+  flex: 0 0 23rem;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+
+// No room next to the day: the panel covers it. Above the tab bar, below dialogs.
+@media (max-width: 1199.98px) {
+  .panel {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 1040;
+    width: min(100%, 26rem);
+    max-height: none;
+    border-radius: 0;
+    box-shadow: 0 0 40px rgba(10, 27, 46, 0.3);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}

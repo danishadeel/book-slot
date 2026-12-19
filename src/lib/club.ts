@@ -28,3 +28,18 @@ export function formatMinute12(m: number) {
 
 export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 export const WEEKDAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/** Weekdays (0 = Sunday) as Monday-first runs: [1,2,3,4,5] → "Mon–Fri", [0,6] → "Sat, Sun", all 7 → "Every day". */
+export function formatWeekdays(days: number[]) {
+  if (new Set(days).size === 7) return "Every day";
+  const order = [1, 2, 3, 4, 5, 6, 0].filter((d) => days.includes(d));
+  const runs: number[][] = [];
+  for (const d of order) {
+    const run = runs.at(-1);
+    if (run && (run.at(-1)! + 1) % 7 === d) run.push(d);
+    else runs.push([d]);
+  }
+  return runs
+    .map((r) => (r.length > 2 ? `${WEEKDAYS_SHORT[r[0]]}–${WEEKDAYS_SHORT[r.at(-1)!]}` : r.map((d) => WEEKDAYS_SHORT[d]).join(", ")))
+    .join(", ");
+}

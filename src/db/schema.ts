@@ -174,6 +174,7 @@ export const closure = pgTable(
 
 // ---------- Bookings ----------
 
+// "completed" is never stored: a booked game that is over counts as played, unless staff mark it as a no-show.
 export const bookingStatusEnum = pgEnum("booking_status", ["booked", "completed", "cancelled", "no_show"]);
 export type BookingStatus = (typeof bookingStatusEnum.enumValues)[number];
 
@@ -214,4 +215,24 @@ export const booking = pgTable(
     index("booking_player_idx").on(t.playerId, t.startsAt),
     index("booking_time_idx").on(t.startsAt),
   ],
+);
+
+export const bookingEventEnum = pgEnum("booking_event_type", [
+  "created", "moved", "cancelled", "paid", "unpaid", "no_show", "no_show_undone", "notes",
+]);
+
+/** History of a booking: who did what, and when. `detail` is ready to read, e.g. the cancel reason. */
+export const bookingEvent = pgTable(
+  "booking_event",
+  {
+    id: serial("id").primaryKey(),
+    bookingId: uuid("booking_id")
+      .notNull()
+      .references(() => booking.id, { onDelete: "cascade" }),
+    actorId: text("actor_id").references(() => user.id, { onDelete: "set null" }),
+    type: bookingEventEnum("type").notNull(),
+    detail: text("detail").notNull().default(""),
+    createdAt: createdAt(),
+  },
+  (t) => [index("booking_event_booking_idx").on(t.bookingId)],
 );

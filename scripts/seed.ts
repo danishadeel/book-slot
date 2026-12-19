@@ -37,7 +37,7 @@ async function main() {
   const db = createDb();
 
   console.log("Clearing tables…");
-  await db.execute(sql`TRUNCATE "booking", "closure", "price_band_court", "price_band", "opening_hours", "court",
+  await db.execute(sql`TRUNCATE "booking_event", "booking", "closure", "price_band_court", "price_band", "opening_hours", "court",
     "club_settings", "session", "account", "verification", "user" RESTART IDENTITY CASCADE`);
 
   const passwordHash = await hashPassword(DEMO_PASSWORD);
@@ -95,7 +95,7 @@ async function main() {
     ...b,
     prices: Object.fromEntries(bandPrices.filter((p) => p.bandId === b.id).map((p) => [p.courtId, p.pricePerHour])),
   }));
-  await db.insert(s.booking).values(
+  const bookings = await db.insert(s.booking).values(
     games.map(([day, courtNo, start, length, who]) => {
       const date = addDays(clubToday(now), day);
       const court = courtRows[courtNo]!;
@@ -109,10 +109,11 @@ async function main() {
         startsAt: clubInstant(date, start),
         endsAt,
         price: priceFor({ court, weekday: weekdayOf(date), start, length, bands: pricedBands }),
-        ...(endsAt < now && { status: "completed" as const, paymentStatus: "paid" as const, paymentMethod: "cash" as const, paidAt: endsAt }),
+        ...(endsAt < now && { paymentStatus: "paid" as const, paymentMethod: "cash" as const, paidAt: endsAt }),
       };
     }),
-  );
+  ).returning({ bookingId: s.booking.id, actorId: s.booking.createdBy });
+  await db.insert(s.bookingEvent).values(bookings.map((b) => ({ ...b, type: "created" as const })));
 
   console.log(`✓ Seeded. Sign in with admin@padel.test, desk@padel.test or ali.raza@padel.test (password ${DEMO_PASSWORD})`);
   process.exit(0);

@@ -12,6 +12,7 @@
   width: 15rem;
   flex-shrink: 0;
   background: var(--pc-navy);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 1.5rem;
   display: flex;
   flex-direction: column;
@@ -24,8 +25,11 @@
   align-items: center;
   gap: 0.65rem;
   color: #fff;
-  font-weight: 700;
-  font-size: 1.15rem;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+  line-height: 1;
   text-decoration: none;
   padding: 0 0.6rem 1.75rem;
 
@@ -89,9 +93,11 @@
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  font-weight: 700;
-  font-size: 1.1rem;
-  color: var(--pc-navy);
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  font-size: 1.4rem;
+  text-transform: uppercase;
+  color: var(--pc-ink);
   text-decoration: none;
 }
 
@@ -99,7 +105,7 @@
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  background: #fff;
+  background: var(--pc-surface);
   border-radius: 50rem;
   padding: 0.25rem 0.9rem 0.25rem 0.25rem;
   border: 0;
@@ -175,12 +181,12 @@
   gap: 0.9rem;
   padding: 0.8rem 1rem;
   border-radius: 1rem;
-  color: var(--pc-navy);
+  color: var(--pc-ink);
   text-decoration: none;
   font-weight: 600;
 
   &.active {
     background: var(--pc-primary-subtle);
-    color: var(--bs-primary);
+    color: var(--bs-link-color);
   }
 }

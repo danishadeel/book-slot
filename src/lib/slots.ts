@@ -18,6 +18,15 @@ export function currentClubDay(now: Date, hours: Hours[], tz = CLUB_TZ) {
   return h && !h.isClosed && now < clubInstant(yesterday, h.closeMinute, tz) ? yesterday : today;
 }
 
+/** First and last instant of a club day: [from, to). `hours` is indexed by weekday. */
+export function clubDayRange(date: string, hours: Hours[], tz = CLUB_TZ): [Date, Date] {
+  const dayStart = (d: string) => {
+    const before = hours[weekdayOf(addDays(d, -1))];
+    return clubInstant(d, before && !before.isClosed ? Math.max(0, before.closeMinute - 1440) : 0, tz);
+  };
+  return [dayStart(date), dayStart(addDays(date, 1))];
+}
+
 /** Every start time still to come on a club day, with each court's price and whether it is free. */
 export function buildGrid<C extends { id: string; pricePerHour: number }>({
   date, hours, step, length, courts, bands, busy, now, tz = CLUB_TZ,
@@ -54,6 +63,20 @@ export function buildGrid<C extends { id: string; pricePerHour: number }>({
     });
   }
   return rows;
+}
+
+/** Start times the front desk can use on one court: also games that have started, but not ones that are over. */
+export function deskSlots({ court, now, length, ...day }: {
+  date: string;
+  hours: Hours;
+  step: number;
+  length: number;
+  court: { id: string; pricePerHour: number };
+  bands: Band[];
+  now: Date;
+}) {
+  const rows = buildGrid({ ...day, length, courts: [court], busy: [], now: new Date(+now - length * 60_000) });
+  return rows.map(({ minute, startsAt, endsAt, cells }) => ({ minute, startsAt, endsAt, price: cells[0]!.price }));
 }
 
 /** Last moment a player can cancel online. */

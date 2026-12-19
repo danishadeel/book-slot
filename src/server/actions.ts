@@ -34,7 +34,7 @@ export async function createBooking(input: z.input<typeof bookSchema>): Promise<
   const result = slot && cell?.free
     ? await reserveCourt(
         db,
-        { courtId, playerId: user.id, startsAt: slot.startsAt, endsAt: slot.endsAt, price: cell.price },
+        { courtId, playerId: user.id, createdBy: user.id, startsAt: slot.startsAt, endsAt: slot.endsAt, price: cell.price },
         user.role === "player" ? day.settings.maxUpcomingBookings : null,
       )
     : { error: "This time isn't free any more. Pick another." };

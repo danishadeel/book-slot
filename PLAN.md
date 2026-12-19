@@ -59,17 +59,22 @@ PWA, public club page, demo data. See PROGRESS.md.
 - Seed: demo bookings around today so the grid and desk aren't empty.
 - Tests: unit (slots, pricing, cut-off), in-memory database (double-booking race, limits, cancel), e2e (book, cancel).
 
-### 3. Front desk (staff + admin)
-- `/desk?date=` day timeline: one column per court, rows every 30 min, bookings as blocks (colour by status/payment).
+### 3. Front desk (staff + admin) ✅ (16 Dec 2026)
+- `/desk?date=&booking=|court=&start=|closure=|close=1` day timeline, refreshed every minute: one column per court, rows every 30 min, bookings as blocks (colour by status/payment).
 - Click an empty cell → book for a **registered player** (react-select search by name/phone) or a **walk-in guest** (name + phone).
-- Booking side panel: move (time/court, re-check and re-price, or keep the price), cancel (with reason),
-  mark paid (cash/card/transfer), mark no-show, mark completed, notes.
+  Staff can book games that have started (not ones that are over), past the booking window, and without limits.
+- Booking side panel (also at `/bookings/[id]`): move (time/court, re-check), cancel (with reason),
+  mark paid (cash/card/transfer) or no-show and undo either, notes.
+- **Agreed 16 Dec 2026:** a moved booking gets the new time's price, or keeps the old one if staff choose so;
+  a paid booking always keeps its price. There is no "completed" button: a booked game that is over counts as played
+  unless it is marked as a no-show (`completed` is never stored). Refunds are not recorded, only a reminder is shown.
 - **Closures:** block a court or the whole club for a time range (maintenance, events). If it overlaps bookings, ask first,
   then cancel them in the same transaction (like ApptX time off).
 - **History:** `booking_event` table (created, moved, cancelled, paid, no-show, notes), shown on the booking.
 - `/bookings` for staff: all bookings, filters in the URL (date range, court, status, paid/unpaid, search).
 
 ### 4. Admin
+- Switching a court off: `/desk` only shows active courts, so first decide what happens to its upcoming bookings.
 - `/courts`: add/edit courts (name, indoor/outdoor, description, photo, base price), switch off/on, reorder.
   Opening hours per weekday (closed / open–close, closing past midnight allowed).
 - `/prices`: price bands (label, weekdays, start–end) with a price per court; preview of a week's prices.
@@ -97,13 +102,21 @@ PWA, public club page, demo data. See PROGRESS.md.
   Public pages that read the database call `await connection()` inside a Suspense boundary.
 - **Auth:** `src/server/dal.ts` `requireUser(...roles)` on every signed-in page and server action. It reads role and
   active status from the database, not the cookie cache. `src/proxy.ts` is only an optimistic cookie check.
+- **Locks:** booking writes live in `src/server/bookings.ts` and always lock the court before the booking. Bookings share
+  the court's lock, a closure takes it alone. Keep that order in new code. Every change adds a `booking_event` row.
+- **Desk actions** live in `src/server/desk-actions.ts`. `desk-actions.test.ts` fails if a new one isn't in its
+  "refused to players" list.
+- **Selects and confirms:** `src/components/ui/Select.tsx` (react-select) and `src/lib/confirm.ts` (SweetAlert2).
 - **Money:** whole currency units (integers). Format with `formatMoney()` in `src/lib/club.ts`.
 - **Times:** opening hours and price bands are minutes from midnight (`1560` = 02:00 next day). Dates are `yyyy-MM-dd`
   strings in the club time zone (`src/lib/dates.ts`). Booking times are `timestamptz`.
 - **Database changes:** edit `src/db/schema.ts`, run `npm run db:generate`, write constraints Drizzle can't express as a
   custom migration (`npx drizzle-kit generate --custom --name=...`), then `npm run db:migrate`.
-- **Theme:** `src/styles/theme.scss`. Court blue `#1f5fbf` for text/buttons, navy `#0c1b2e`, padel-ball lime `#d7f24a`
-  for fills only (never as text on white).
+- **Theme:** `src/styles/theme.scss`, light and dark (`data-bs-theme` on `<html>`, chosen in `ThemeToggle`, saved in
+  localStorage, set before paint by `THEME_SCRIPT` in `src/lib/theme.ts`). Navy `#0a1b2e`, court blue `#0369a1` for
+  text/buttons, electric lime `#bfff00` and orange `#ff6b00` for fills only (never as text on white), sky `#38bdf8`.
+  Headings: Barlow Condensed (`.font-display`, `.page-title`); body: Inter. Use `var(--pc-ink)` for text and
+  `var(--pc-surface)` for cards/inputs, never `#fff` or `var(--pc-navy)` as text, or dark mode breaks.
 
 ## Gotchas
 

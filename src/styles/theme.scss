@@ -1,28 +1,46 @@
 // Padel club theme: Bootstrap 5.3 variable overrides (must come before Bootstrap's own variables).
+// Light and dark: <html data-bs-theme="light|dark">, set before paint by the script in src/app/layout.tsx.
 
 @import "bootstrap/scss/functions";
 
-// Court blue: white text on it and it as text both pass WCAG AA (≥4.5:1).
-$primary: #1f5fbf;
-// Brighter court blue, for non-text accents only (icons/fills need just 3:1).
-$brand-blue: #3d8bfd;
-$dark: #0c1b2e;
+// Court blue (sky 700): white text on it and it as text on white both pass WCAG AA (5.9:1).
+$primary: #0369a1;
+// Bright sky: non-text accents only on light backgrounds (icons/fills need 3:1), fine as text on navy.
+$brand-blue: #38bdf8;
+// Orange pop: fills only, with navy text on it (6.3:1), never as text on white.
+$orange: #ff6b00;
+$dark: #0a1b2e;
 $secondary: #5f6b7a; // muted text: ≥4.5:1 on white and on the light background
 $success: #198754;
 $warning: #f5a524;
 $danger: #dc3545;
 $info: #0dcaf0;
-$light: #f1f4f8;
-// Padel-ball lime: fills and highlights only, never as text on white.
-$accent: #d7f24a;
+$light: #f1f5f9;
+// Electric lime: fills and highlights only, never as text on white (fine as text on navy).
+$accent: #bfff00;
 
 $body-bg: $light;
 $body-color: $dark;
 $body-secondary-color: $secondary;
-$border-color: #e3e8ef;
+$border-color: #e2e8f0;
 
-$font-family-sans-serif: var(--font-outfit), system-ui, -apple-system, "Segoe UI", sans-serif;
-$headings-font-weight: 600;
+// Dark mode: deep navy page, slightly lighter navy surfaces.
+$body-bg-dark: #061220;
+$body-color-dark: #e2e8f0;
+$body-secondary-color-dark: #94a3b8; // 6.5:1 on the dark surface
+$body-secondary-bg-dark: #1a3556;
+$body-tertiary-bg-dark: #132a45;
+$body-emphasis-color-dark: #fff;
+$border-color-dark: #1e3653;
+$primary-text-emphasis-dark: #7dd3fc;
+$primary-bg-subtle-dark: #0b3a57;
+$primary-border-subtle-dark: #0369a1;
+$link-color-dark: $brand-blue;
+$link-hover-color-dark: #7dd3fc;
+
+$font-family-sans-serif: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+$headings-font-family: var(--font-display), var(--font-inter), sans-serif;
+$headings-font-weight: 700;
 $font-weight-semibold: 600;
 
 $border-radius: 0.875rem;
@@ -30,14 +48,19 @@ $border-radius-sm: 0.625rem;
 $border-radius-lg: 1.25rem;
 $border-radius-xl: 1.5rem;
 
-$box-shadow: 0 4px 24px rgba(12, 27, 46, 0.06);
-$box-shadow-sm: 0 2px 8px rgba(12, 27, 46, 0.05);
+$box-shadow: 0 4px 24px rgba(10, 27, 46, 0.06);
+$box-shadow-sm: 0 2px 8px rgba(10, 27, 46, 0.05);
 
-$card-bg: #fff;
+// Surfaces follow the theme (see --pc-surface below).
+$card-bg: var(--pc-surface);
 $card-border-width: 0;
-$card-border-radius: 1.25rem;
+$card-border-radius: 1.5rem;
 $card-spacer-x: 1.25rem;
 $card-spacer-y: 1.25rem;
+$dropdown-bg: var(--pc-surface);
+$modal-content-bg: var(--pc-surface);
+$offcanvas-bg-color: var(--pc-surface);
+$input-bg: var(--pc-surface);
 
 $btn-font-weight: 600;
 $btn-padding-y: 0.6rem;
@@ -45,15 +68,14 @@ $btn-padding-x: 1.1rem;
 
 $input-padding-y: 0.65rem;
 $input-padding-x: 1rem;
-$input-border-color: $border-color;
+$input-border-color: var(--bs-border-color);
 $input-focus-border-color: $primary;
 
 $table-cell-padding-y: 0.8rem;
 $table-cell-padding-x: 1rem;
 $table-th-font-weight: 600;
-$table-border-color: $border-color;
 
-$dropdown-border-color: $border-color;
+$dropdown-border-color: var(--bs-border-color);
 $dropdown-border-radius: 1rem;
 $dropdown-box-shadow: $box-shadow;
 
@@ -66,17 +88,65 @@ $theme-colors: map-merge($theme-colors, ("accent": $accent));
 
 // ---------- App-wide additions ----------
 
-:root {
+:root,
+[data-bs-theme="light"] {
   --pc-accent: #{$accent};
-  --pc-accent-subtle: #f6fcd6;
-  --pc-primary-subtle: #e8f0fc;
-  --pc-brand-blue: #{$brand-blue};
-  --pc-navy: #{$dark};
+  --pc-orange: #{$orange};
+  --pc-sky: #{$brand-blue};
+  --pc-navy: #{$dark}; // always navy: for navy backgrounds, and text on lime/orange
+  --pc-ink: #{$dark}; // main text colour: navy in light, near-white in dark
+  --pc-surface: #fff; // cards, inputs, menus
   --pc-muted: #{$secondary};
+  --pc-accent-subtle: #f4ffd1;
+  --pc-primary-subtle: #e0f2fe;
+  // Selected pills (day, length): navy with lime text in light, lime with navy text in dark.
+  --pc-strong: #{$dark};
+  --pc-on-strong: #{$accent};
+}
+
+[data-bs-theme="dark"] {
+  color-scheme: dark;
+  --pc-ink: #{$body-color-dark};
+  --pc-surface: #0c1d31;
+  --pc-muted: #{$body-secondary-color-dark};
+  --pc-accent-subtle: rgba(191, 255, 0, 0.12);
+  --pc-primary-subtle: #{$primary-bg-subtle-dark};
+  --pc-strong: #{$accent};
+  --pc-on-strong: #{$dark};
+
+  // Bootstrap's "light" helpers stay light in dark mode: map them to the dark surfaces.
+  .bg-light {
+    background-color: var(--bs-tertiary-bg) !important;
+  }
+
+  .text-bg-light {
+    color: var(--bs-body-color) !important;
+    background-color: var(--bs-secondary-bg) !important;
+  }
+
+  .btn-light {
+    --bs-btn-color: var(--bs-body-color);
+    --bs-btn-bg: var(--bs-secondary-bg);
+    --bs-btn-border-color: var(--bs-secondary-bg);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #23436a;
+    --bs-btn-hover-border-color: #23436a;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #23436a;
+    --bs-btn-active-border-color: #23436a;
+  }
 }
 
 body {
   -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-inter), sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
 }
 
 .text-muted-pc {
@@ -84,15 +154,21 @@ body {
 }
 
 .page-title {
-  font-size: 1.6rem;
-  font-weight: 700;
+  font-family: var(--font-display), var(--font-inter), sans-serif;
+  font-size: 2.1rem;
+  font-weight: 800;
+  text-transform: uppercase;
   letter-spacing: -0.01em;
+  line-height: 1;
   margin: 0;
 }
 
 .section-title {
-  font-size: 1rem;
-  font-weight: 600;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--pc-muted);
   margin-bottom: 1rem;
 }
@@ -103,23 +179,23 @@ body {
   gap: 0.5rem;
   padding: 0.5rem 1rem;
   border-radius: 50rem;
-  background: #fff;
-  border: 1.5px solid $border-color;
-  color: $dark;
+  background: var(--pc-surface);
+  border: 1.5px solid var(--bs-border-color);
+  color: var(--pc-ink);
   font-weight: 600;
   font-size: 0.925rem;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
   cursor: pointer;
 
   &:hover {
-    background: $light;
+    background: var(--bs-tertiary-bg);
   }
 
   &.active,
   &[aria-pressed="true"] {
-    background: var(--pc-primary-subtle);
-    border-color: $primary;
-    color: $primary;
+    background: var(--pc-strong);
+    border-color: var(--pc-strong);
+    color: var(--pc-on-strong);
   }
 }
 
@@ -131,12 +207,12 @@ body {
   height: 2.75rem;
   border-radius: 50%;
   border: 0;
-  background: #fff;
-  color: $dark;
+  background: var(--pc-surface);
+  color: var(--pc-ink);
   transition: background 0.15s;
 
   &:hover {
-    background: #e6ebf2;
+    background: var(--bs-secondary-bg);
   }
 }
 
@@ -146,7 +222,7 @@ body {
   justify-content: center;
   border-radius: 50%;
   background: var(--pc-accent);
-  color: $dark;
+  color: var(--pc-navy);
   font-weight: 700;
   flex-shrink: 0;
   object-fit: cover;
@@ -155,13 +231,9 @@ body {
 .btn-accent {
   --bs-btn-color: #{$dark};
   --bs-btn-hover-color: #{$dark};
-  --bs-btn-hover-bg: #c8e633;
-  --bs-btn-hover-border-color: #c8e633;
-}
-
-.form-control,
-.form-select {
-  background-color: #fff;
+  --bs-btn-hover-bg: #c8ff1a;
+  --bs-btn-hover-border-color: #c8ff1a;
+  --bs-btn-active-color: #{$dark};
 }
 
 .dropdown-toggle-noarrow::after {
@@ -174,10 +246,91 @@ body {
 
 // Placeholder for screens that arrive in a later phase.
 .coming-soon {
-  border: 2px dashed $border-color;
-  border-radius: 1.25rem;
+  border: 2px dashed var(--bs-border-color);
+  border-radius: 1.5rem;
   padding: 3rem 1.5rem;
   text-align: center;
   color: var(--pc-muted);
-  background: #fff;
+  background: var(--pc-surface);
+}
+
+// Light / dark / system switch (src/components/ui/ThemeToggle.tsx).
+.theme-toggle {
+  display: inline-flex;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border-radius: 50rem;
+  background: var(--pc-surface);
+  border: 1px solid var(--bs-border-color);
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--pc-muted);
+    transition: background 0.15s, color 0.15s;
+
+    &:hover {
+      color: var(--pc-ink);
+    }
+
+    &[aria-pressed="true"] {
+      background: var(--pc-strong);
+      color: var(--pc-on-strong);
+    }
+  }
+
+  // On a navy header, in both themes.
+  &.on-dark {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+
+    button {
+      color: rgba(255, 255, 255, 0.75);
+
+      &:hover {
+        color: #fff;
+      }
+
+      &[aria-pressed="true"] {
+        background: var(--pc-accent);
+        color: var(--pc-navy);
+      }
+    }
+  }
+}
+
+// Navy panel with a faint grid and glows (landing hero, sign-in side panel).
+.pc-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  background-color: var(--pc-navy);
+  background-image:
+    radial-gradient(28rem 28rem at 0% 0%, rgba(56, 189, 248, 0.22), transparent 70%),
+    radial-gradient(32rem 32rem at 100% 100%, rgba(191, 255, 0, 0.16), transparent 70%),
+    radial-gradient(18rem 18rem at 50% 55%, rgba(255, 107, 0, 0.14), transparent 70%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: auto, auto, auto, 40px 40px, 40px 40px;
+}
+
+// SweetAlert2 popups follow the theme.
+.swal2-popup {
+  --swal2-background: var(--pc-surface);
+  --swal2-color: var(--bs-body-color);
+  --swal2-input-background: var(--pc-surface);
+  --swal2-input-border: 1px solid var(--bs-border-color);
+  border-radius: 1.5rem !important;
+}
+
+.swal2-title {
+  font-family: var(--font-display), var(--font-inter), sans-serif;
+  text-transform: uppercase;
 }

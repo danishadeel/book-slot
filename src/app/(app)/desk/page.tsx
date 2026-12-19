@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
-import { LayoutGrid } from "lucide-react";
-import { ComingSoon } from "@/components/ui/ComingSoon";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { z } from "zod";
+import { DeskView } from "@/components/desk/DeskView";
 import { requireUser } from "@/server/dal";
+import { getDeskDay } from "@/server/queries";
 
 export const metadata: Metadata = { title: "Front desk" };
+// Live, signed-in data: opening this page waits for the server.
+export const instant = false;
 
-export default async function Page() {
+export default async function DeskPage({ searchParams }: PageProps<"/desk">) {
   await requireUser("staff", "admin");
-  return (
-    <>
-      <PageHeader title="Front desk" />
-      <ComingSoon icon={LayoutGrid} title="Front desk" phase={3}>
-        Today&apos;s timeline with a column per court. Book walk-ins, move or cancel bookings, mark them paid or no-show, and block courts.
-      </ComingSoon>
-    </>
+  const params = await searchParams;
+  const now = new Date();
+  const day = await getDeskDay(
+    { date: z.iso.date().safeParse(params.date).data, bookingId: z.uuid().safeParse(params.booking).data },
+    now,
   );
+  return <DeskView day={day} now={now} />;
 }

@@ -10,6 +10,7 @@ import { authClient } from "@/lib/auth-client";
 import { CLUB_NAME } from "@/lib/club";
 import { homeByRole, navByRole } from "@/lib/nav";
 import { Avatar } from "@/components/ui/Avatar";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useUser } from "./UserProvider";
 import styles from "./AppShell.module.scss";
 
@@ -70,7 +71,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Logo size={32} />
             <span>{CLUB_NAME}</span>
           </Link>
-          <div className="ms-auto">
+          <div className="ms-auto d-flex align-items-center gap-2">
+            <ThemeToggle />
             <Dropdown align="end">
               <Dropdown.Toggle as="button" className={`${styles.user} dropdown-toggle-noarrow`} aria-label="Account menu">
                 <Avatar name={user.name} src={user.image} size={36} />

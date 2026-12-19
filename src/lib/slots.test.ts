@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { formatMinute } from "./club";
-import { clubInstant } from "./dates";
-import { buildGrid, cancelDeadline, currentClubDay, type Busy } from "./slots";
+import { clubInstant, minuteOn } from "./dates";
+import { buildGrid, cancelDeadline, clubDayRange, currentClubDay, deskSlots, type Busy } from "./slots";
 
 const TZ = "Asia/Karachi"; // UTC+5, no daylight saving
 const courts = [{ id: "a", pricePerHour: 8000 }, { id: "b", pricePerHour: 6000 }];
@@ -68,6 +68,25 @@ describe("currentClubDay", () => {
     expect(currentClubDay(at(120, "2026-12-17"), week, TZ)).toBe("2026-12-17");
     expect(currentClubDay(at(600, "2026-12-17"), week, TZ)).toBe("2026-12-17");
   });
+});
+
+it("clubDayRange runs from closing time to closing time", () => {
+  const week = Array(7).fill(hours);
+  expect(clubDayRange(DATE, week, TZ)).toEqual([at(120), at(1560)]);
+  week[2] = { ...hours, isClosed: true }; // Tuesday the 15th: nothing runs into Wednesday morning
+  expect(clubDayRange(DATE, week, TZ)).toEqual([at(0), at(1560)]);
+});
+
+it("minuteOn counts past midnight", () => {
+  expect(minuteOn(DATE, at(1500), TZ)).toBe(1500);
+  expect(minuteOn(DATE, at(-60), TZ)).toBe(-60);
+});
+
+it("deskSlots keeps games that have started, until they are over", () => {
+  const slots = (now: number) =>
+    deskSlots({ date: DATE, hours, step: 30, length: 90, court: courts[0]!, bands: [], now: at(now) }).map((s) => formatMinute(s.minute));
+  expect(slots(1180)[0]).toBe("18:30"); // at 19:40, 18:30 – 20:00 is still on
+  expect(slots(1200)[0]).toBe("19:00");
 });
 
 it("cancelDeadline is the cut-off before the start", () => {

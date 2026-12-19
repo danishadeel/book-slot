@@ -14,17 +14,17 @@
   padding: 0.5rem 0.25rem;
   border: 1.5px solid var(--bs-border-color);
   border-radius: 1rem;
-  background: #fff;
-  color: var(--pc-navy);
+  background: var(--pc-surface);
+  color: var(--pc-ink);
 
   span {
     font-size: 0.8rem;
   }
 
   &[aria-pressed="true"] {
-    background: var(--pc-navy);
-    border-color: var(--pc-navy);
-    color: #fff;
+    background: var(--pc-strong);
+    border-color: var(--pc-strong);
+    color: var(--pc-on-strong);
   }
 }
 
@@ -53,7 +53,7 @@
   }
 
   th {
-    background: #fff;
+    background: var(--pc-surface);
     font-weight: 600;
     white-space: nowrap;
   }
@@ -93,7 +93,7 @@
 .free {
   border: 1.5px solid transparent;
   background: var(--pc-primary-subtle);
-  color: var(--pc-navy);
+  color: var(--pc-ink);
   font-weight: 600;
   // Room for the sticky header and time column when the chosen cell is scrolled into view.
   scroll-margin: 4.5rem 0.5rem 1rem 4.5rem;
@@ -104,7 +104,8 @@
 
   &[aria-pressed="true"] {
     background: var(--pc-accent);
-    border-color: var(--pc-navy);
+    border-color: var(--pc-ink);
+    color: var(--pc-navy);
   }
 }
 
@@ -135,7 +136,7 @@
     z-index: 5;
 
     > section {
-      box-shadow: 0 -4px 24px rgba(12, 27, 46, 0.18);
+      box-shadow: 0 -4px 24px rgba(10, 27, 46, 0.18);
     }
   }
 }

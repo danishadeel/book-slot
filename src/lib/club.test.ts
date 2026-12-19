@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMinute, formatMinute12, formatMoney } from "./club";
+import { formatMinute, formatMinute12, formatMoney, formatWeekdays } from "./club";
 import { addDays, clubToday, weekdayOf } from "./dates";
 
 describe("time formatting", () => {
@@ -16,6 +16,16 @@ describe("time formatting", () => {
   it("formats whole-rupee prices", () => {
     expect(formatMoney(8000)).toMatch(/8,000/);
     expect(formatMoney(8000)).not.toMatch(/\./);
+  });
+});
+
+describe("weekday lists", () => {
+  it("collapses runs of three or more, Monday first", () => {
+    expect(formatWeekdays([1, 2, 3, 4, 5])).toBe("Mon–Fri");
+    expect(formatWeekdays([0, 6])).toBe("Sat, Sun");
+    expect(formatWeekdays([5, 6, 0])).toBe("Fri–Sun");
+    expect(formatWeekdays([1, 3, 4, 5])).toBe("Mon, Wed–Fri");
+    expect(formatWeekdays([0, 1, 2, 3, 4, 5, 6])).toBe("Every day");
   });
 });
 

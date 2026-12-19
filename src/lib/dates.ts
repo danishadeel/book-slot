@@ -20,6 +20,12 @@ export function clubMinute(instant: Date, tz = CLUB_TZ) {
   return z.getHours() * 60 + z.getMinutes();
 }
 
+/** Where an instant sits on a date's clock: 1 am the next morning → 1500. Negative before the date. */
+export function minuteOn(date: string, instant: Date, tz = CLUB_TZ) {
+  const days = (+toUTC(clubToday(instant, tz)) - +toUTC(date)) / 86_400_000;
+  return days * 1440 + clubMinute(instant, tz);
+}
+
 /** "7:30 pm" at the club. */
 export const clubTime = (instant: Date) => formatMinute12(clubMinute(instant));
 
@@ -38,3 +44,7 @@ export const fmtDate = (date: string, opts: Intl.DateTimeFormatOptions) =>
   toUTC(date).toLocaleDateString("en-GB", { timeZone: "UTC", ...opts });
 
 export const longDate = (date: string) => fmtDate(date, { weekday: "long", day: "numeric", month: "long" });
+
+/** "Wed 16 Dec, 7 pm – 8:30 pm" at the club. */
+export const clubWhen = (startsAt: Date, endsAt: Date) =>
+  `${fmtDate(clubToday(startsAt), { weekday: "short", day: "numeric", month: "short" })}, ${clubTime(startsAt)} – ${clubTime(endsAt)}`;

@@ -5,6 +5,7 @@ const lanHosts = process.env.DEV_LAN_HOSTS?.split(",").filter(Boolean) ?? [];
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: lanHosts,
+  devIndicators: false,
   // Lets the e2e server run next to `npm run dev` without sharing build output.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   cacheComponents: true,

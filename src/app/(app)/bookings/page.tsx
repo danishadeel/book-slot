@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarCheck, ChevronRight } from "lucide-react";
-import { StatusBadge } from "@/components/booking/StatusBadge";
-import { ComingSoon } from "@/components/ui/ComingSoon";
+import { z } from "zod";
+import { BookingCard } from "@/components/booking/BookingCard";
+import { BookingFilters } from "@/components/booking/BookingFilters";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { formatMoney } from "@/lib/club";
-import { clubTime, clubToday, longDate } from "@/lib/dates";
+import { clubToday } from "@/lib/dates";
 import { requireUser } from "@/server/dal";
-import { getMyBookings } from "@/server/queries";
+import { getAllBookings, getCourts, getMyBookings } from "@/server/queries";
 
-export const metadata: Metadata = { title: "My bookings" };
+export const metadata: Metadata = { title: "Bookings" };
 // Live, signed-in data: opening this page waits for the server.
 export const instant = false;
 
@@ -17,8 +16,12 @@ const TABS = { upcoming: "Upcoming", past: "Past" } as const;
 
 export default async function BookingsPage({ searchParams }: PageProps<"/bookings">) {
   const user = await requireUser();
-  const tab = (await searchParams).tab === "past" ? "past" : "upcoming";
-  const bookings = await getMyBookings(user.id, tab);
+  const params = await searchParams;
+  if (user.role !== "player") return <AllBookings params={params} />;
+
+  const now = new Date();
+  const tab = params.tab === "past" ? "past" : "upcoming";
+  const bookings = await getMyBookings(user.id, tab, now);
 
   return (
     <>
@@ -40,38 +43,67 @@ export default async function BookingsPage({ searchParams }: PageProps<"/booking
       </nav>
 
       {bookings.length === 0 ? (
-        <div className="card">
-          <div className="card-body text-center text-muted-pc py-5">
-            {tab === "upcoming" ? "You have no upcoming bookings." : "You have no past bookings."}
-          </div>
-        </div>
+        <Empty>{tab === "upcoming" ? "You have no upcoming bookings." : "You have no past bookings."}</Empty>
       ) : (
         <ul className="list-unstyled d-flex flex-column gap-2 mb-0">
-          {bookings.map((b) => (
-            <li key={b.id}>
-              <Link href={`/bookings/${b.id}`} className="card text-decoration-none text-body">
-                <div className="card-body d-flex align-items-center gap-3">
-                  <div className="flex-grow-1">
-                    <div className="fw-semibold">{longDate(clubToday(b.startsAt))}</div>
-                    <div>{clubTime(b.startsAt)} – {clubTime(b.endsAt)} · {b.courtName}</div>
-                  </div>
-                  <div className="text-end">
-                    <StatusBadge status={b.status} />
-                    <div className="small mt-1">{formatMoney(b.price)}</div>
-                  </div>
-                  <ChevronRight size={18} className="text-muted-pc flex-shrink-0" aria-hidden="true" />
-                </div>
-              </Link>
-            </li>
-          ))}
+          {bookings.map((b) => <li key={b.id}><BookingCard booking={b} now={now} /></li>)}
         </ul>
       )}
+    </>
+  );
+}
 
-      {user.role !== "player" && (
-        <ComingSoon icon={CalendarCheck} title="Everyone's bookings" phase={3}>
-          For now this page shows only the bookings you made for yourself.
-        </ComingSoon>
+const filterSchema = z.object({
+  from: z.iso.date().optional().catch(undefined),
+  to: z.iso.date().optional().catch(undefined),
+  court: z.uuid().optional().catch(undefined),
+  status: z.enum(["booked", "completed", "cancelled", "no_show"]).optional().catch(undefined),
+  pay: z.enum(["paid", "unpaid"]).optional().catch(undefined),
+  q: z.string().trim().max(80).optional().catch(undefined),
+  page: z.coerce.number().int().min(1).catch(1),
+});
+
+/** Everyone's bookings, for staff and admins. Starts today unless the link says otherwise. */
+async function AllBookings({ params }: { params: Record<string, string | string[] | undefined> }) {
+  const now = new Date();
+  const f = filterSchema.parse(params);
+  const from = params.from === undefined ? clubToday(now) : f.from;
+  const [{ bookings, total, page, pages }, courts] = await Promise.all([
+    getAllBookings({ ...f, from, courtId: f.court }, now),
+    getCourts({ activeOnly: false }),
+  ]);
+  const pageLink = (n: number) => {
+    const next = new URLSearchParams(Object.entries(params).filter((e): e is [string, string] => typeof e[1] === "string"));
+    next.set("page", String(n));
+    return `/bookings?${next}`;
+  };
+
+  return (
+    <>
+      <PageHeader title="Bookings" subtitle={total === 1 ? "1 booking" : `${total} bookings`} />
+      <BookingFilters from={from ?? ""} to={f.to ?? ""} courts={courts.map((c) => ({ value: c.id, label: c.name }))} />
+      {bookings.length === 0 ? (
+        <Empty>No bookings match these filters.</Empty>
+      ) : (
+        <ul className="list-unstyled d-flex flex-column gap-2 mb-0">
+          {bookings.map((b) => <li key={b.id}><BookingCard booking={b} person={b} now={now} /></li>)}
+        </ul>
+      )}
+      {pages > 1 && (
+        <nav className="d-flex align-items-center justify-content-center gap-3" aria-label="Pages">
+          {page > 1 && <Link className="chip text-decoration-none" href={pageLink(page - 1)}>Previous</Link>}
+          <span>Page {page} of {pages}</span>
+          {page < pages && <Link className="chip text-decoration-none" href={pageLink(page + 1)}>Next</Link>}
+        </nav>
       )}
     </>
+  );
+}
+
+function Empty({ children }: { children: string }) {
+  return (
+    <div className="card">
+      <div className="card-body text-center text-muted-pc py-5">{children}</div>
+    </div>
   );
 }
